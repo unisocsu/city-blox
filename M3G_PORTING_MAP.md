@@ -72,8 +72,8 @@ The uploaded JAR is a MIDlet named City Bloxx, version 1.0.12, with CLDC 1.0 / M
 |---|---:|---|
 | `90` | 121,614 bytes | Confirmed JSR-184 / M3G binary resource. Its first bytes contain the `JSR184` identifier. |
 | `80`–`88` | 17,993 bytes total | Nine Standard MIDI files (SMF); each begins with `MThd`. Embedded track names include title, test, city, fanfare and Nokia feedback/milestone/explosion cues. |
-| `r0` | 65,955 bytes | Packed image bank. Its first 368 bytes are a 92-entry big-endian offset table; 81 positive entries point to embedded PNG images. The inspected images include gameplay/UI artwork and sprite-like elements. |
-| `lang.*` | 47 files | Localized text resources, including `lang.he-IL`. |
+| `r0` | 65,955 bytes | Packed image bank. Its first 368 bytes are a 92-entry big-endian offset table; 81 positive entries point to embedded image chunks: 80 are valid PNG images, and one chunk remains unidentified. The inspected images include gameplay/UI artwork and sprite-like elements. |
+| `lang.*` | 43 files | Localized text resources, including `lang.he-IL`. |
 | `m` | 388 bytes | Opaque binary resource; not identified yet. |
 | `icon.png` | 1,200 bytes | MIDlet icon. |
 | `*.class` | 19 class files | Compiled application classes, including Nokia-specific package classes. |
@@ -81,7 +81,7 @@ The uploaded JAR is a MIDlet named City Bloxx, version 1.0.12, with CLDC 1.0 / M
 ### What this changes
 
 - The M3G blocker is now narrowed to one confirmed resource file, `/90`, rather than an unknown collection of model files.
-- The game does have a substantial 2D image bank: 81 PNG images are packed into `r0`. This gives us material for a possible MIDP 2D renderer, although it does not prove that all 3D scene elements can be replaced by existing sprites.
+- The game does have a substantial 2D image bank: 80 valid PNG images are packed into `r0`, plus one unidentified image-bank chunk. This gives us material for a possible MIDP 2D renderer, although it does not prove that all 3D scene elements can be replaced by existing sprites.
 - The audio files are standard MIDI containers, but playback still depends on MMAPI or a device-specific sound implementation.
 - The archive confirms Hebrew localization data exists; the existing portable localization layer should be tested against `lang.he-IL`.
 
@@ -90,3 +90,15 @@ The uploaded JAR is a MIDlet named City Bloxx, version 1.0.12, with CLDC 1.0 / M
 The M3G file still needs structural parsing to enumerate its World, Mesh IDs, materials, textures, and animation tracks. The resource IDs requested by the game-facing loader include mesh IDs `7–13`, `20–23`, `30–33`, and `40–43`, loaded from resource ID `-2147483558`; the loader masks the sign bit and therefore resolves that resource to `/90`.
 
 The original JAR is being used as a local analysis source. Its proprietary assets and decompiled application code are not copied into the public portable source tree.
+
+
+### Visual inspection of the image bank
+
+A private contact sheet was generated from the 80 valid PNGs. It shows that the image bank already contains:
+- UI icons and buttons, including navigation, help, trophy and pause-style symbols.
+- Digit/score graphics and small HUD elements.
+- Several colored building/block pieces and outline variants.
+- A building-side/ground segment, tree, crane-like object, clouds, balloon and other decorative/gameplay sprites.
+- Planet/space-themed illustrations and medal/badge graphics.
+
+This is promising for a 2D compatibility renderer: we are not starting from zero on art assets. However, the contact sheet alone does not establish how the original game composes or animates every sprite, nor whether the M3G meshes have direct 2D equivalents. The unidentified final image-bank chunk also remains to be decoded.

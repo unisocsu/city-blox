@@ -1,8 +1,8 @@
 --- a/House.java
 +++ b/House.java
-@@
+@@ -11,1 +10,0 @@
 -import com.nokia.mid.ui.DirectUtils;
-@@
+@@ -3634,1 +3633,2 @@
 -            DirectUtils.getDirectGraphics((Graphics)graphics).drawImage(image2, n2 - (9 - n4) * 21, n3, 20, 8192);
 +            cityblox.compat.NokiaGraphicsCompat.drawHorizontalFlip(
 +                graphics, image2, n2 - (9 - n4) * 21, n3);

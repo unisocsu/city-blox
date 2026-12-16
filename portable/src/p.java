@@ -149,7 +149,7 @@ public final class p extends Canvas implements m, CommandListener {
         int type = command.getCommandType();
         return type == Command.BACK || type == Command.CANCEL
             || type == Command.STOP || type == Command.EXIT
-            || type == Command.HELP;
+            ;
     }
 
     private void removeTrackedCommand(Command command) {

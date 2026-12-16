@@ -21,8 +21,10 @@ The first portable compatibility helpers are in `portable/src/cityblox/compat`:
 - `OptionalApis` probes optional API classes without importing them.
 - `RuntimeProfile` reads standard Java ME properties and the actual Canvas dimensions.
 - `KeyMapper` translates runtime key codes to game actions; it does not assume Nokia numeric key codes.
+- `Localization` reads the indexed `lang.*` resource format without loading the Nokia platform-checking helper.
+- `Haptics` defines an optional vibration service with a silent default, so vibration is never required for gameplay.
 
-These are support classes, not yet wired into the decompiled game.
+These are support classes, not yet wired into the decompiled game. They were syntax-checked with a minimal MIDP Canvas stub; this is not a substitute for compiling against a real CLDC/MIDP SDK.
 
 ## Next integration steps
 

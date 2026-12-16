@@ -69,3 +69,10 @@ The patch resolves the identified Nokia-specific graphics dependency in `House.j
 Added `M3G_PORTING_MAP.md`, based on inspection of the original `n.java`, `d.java`, and their call sites in `House.java`. It records the scene helper's operations (initialization, target binding, model loading/caching, camera transforms, point projection and mesh rendering) and the mesh wrapper's transform/render responsibilities. It also records why a no-op replacement would be incorrect and proposes a two-backend migration: retain M3G where available, and build a separate MIDP 2D renderer after inventorying/converting the model assets.
 
 This is analysis and architecture documentation only. No replacement renderer or converted model assets have been implemented, and the game is still not playable from the portable source set.
+
+
+## Original JAR re-inspected
+
+The user re-uploaded the original City Bloxx JAR and its archive was inspected locally. It contains 82 entries. The resource named `90` is confirmed as the sole M3G binary (`JSR184` signature, 121,614 bytes). The game requests mesh IDs 7–13, 20–23, 30–33 and 40–43 from this resource. Resources `80`–`88` are nine Standard MIDI files. The `r0` packed image bank is 65,955 bytes and contains 81 embedded PNGs indexed by a 92-entry offset table. There are 47 localized text files, including Hebrew `lang.he-IL`. The separate `m` resource remains unidentified.
+
+See `M3G_PORTING_MAP.md` for the verified inventory and implications. This materially narrows the next task: structurally inspect resource `90` and map its mesh IDs to the existing 2D PNG assets. The JAR's proprietary assets remain local and have not been committed to the public repository.

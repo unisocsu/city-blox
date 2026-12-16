@@ -79,3 +79,24 @@ See `M3G_PORTING_MAP.md` for the verified inventory and implications. This mater
 
 
 Further inspection of `r0` produced a private contact sheet of the 80 valid PNGs. It confirms that the bank includes UI/HUD icons, digits, colored block/building pieces, small environmental sprites (tree, clouds, balloon, crane-like object), and medal/badge artwork. This provides reusable 2D art for parts of a fallback renderer, but does not by itself replace the M3G models. One image-bank chunk is still unidentified.
+
+
+## Software-renderer foundation added
+
+Added `portable/src/cityblox/render/Software3DMath.java`.
+
+The class is deliberately independent of M3G and Nokia APIs and uses conservative Java syntax suitable for a CLDC-oriented source set. It currently provides:
+- 4x4 identity and matrix multiplication.
+- Translation and X/Y/Z rotation matrix builders.
+- Point transformation.
+- Right-handed look-at view-matrix construction.
+- Perspective projection matrix construction.
+- Viewport projection to screen coordinates with a behind-camera guard.
+
+Important limitations:
+- This is a math foundation, not yet a triangle renderer.
+- It has not yet been validated against a real CLDC/MIDP SDK or the target handset JVM.
+- Its generic look-at/perspective path is not yet proven numerically equivalent to the original game's custom M3G camera setup in `original/n.java`.
+- No original M3G model data is embedded in this new source file, and no runnable JAR is produced by this commit.
+
+Next implementation step: add a MIDP `Graphics`-based triangle/wireframe renderer that consumes decoded vertex/index arrays, then compare projected reference points against the original camera equations.

@@ -151,3 +151,34 @@ The mesh IDs are stored as M3G `Object3D.userID` values, not as object-table ind
 - No replacement renderer or playable JAR has been produced yet.
 
 The file-format structure and object-type definitions used for this analysis are described in the [JSR-184 M3G file-format specification](https://wupp.cc/j2meapi/JSR_184_Mobile_3D_Graphics_API_1_1/file-format.html).
+
+
+### Texture links traced from Mesh to Image2D
+
+The next reference chain was also decoded: Mesh → submesh Appearance → Texture2D → Image2D. The M3G resource contains 17 embedded Image2D objects (all 2D pixel textures), and no external texture files are needed.
+
+| Mesh user ID | Image2D object IDs by submesh |
+|---:|---|
+| 7 | 14, 15 |
+| 8 | 13 |
+| 9 | no textures on its five submeshes |
+| 10 | 5, 4 |
+| 11 | 17, 4 |
+| 12 | 18, 4 |
+| 13 | 19, 4 |
+| 20 | 16, 4, 5 |
+| 21 | 16, 4, 17 |
+| 22 | 16, 4, 18 |
+| 23 | 16, 4, 19 |
+| 30 | 6, 4 |
+| 31 | 3, 4 |
+| 32 | 7, 4 |
+| 33 | 8, 4 |
+| 40 | 9, 4 |
+| 41 | 10, 4 |
+| 42 | 11, 4 |
+| 43 | 12, 4 |
+
+The repeated Image2D object 4 is a shared texture used by many meshes. Image2D object 16 is another shared texture used by meshes 20–23. Image2D objects 13–15 are small 16×16 / 8×8 textures; the remaining building textures are mainly 32×32 or 64×64. The textures were decoded into a private local contact sheet for inspection; no proprietary texture files were added to the public repository.
+
+This mapping narrows the 2D-renderer work: the geometry still needs decoding or pre-rendering, but the texture dependencies and sharing relationships are now known.

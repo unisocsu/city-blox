@@ -45,3 +45,8 @@ No complete portable game build or playable JAR is produced yet. The original de
 ## Source and licensing
 
 The original Nokia game assets and decompiled code are not copied into the new compatibility package. Before publishing original game assets, music, or decompiled game code, confirm redistribution rights. New compatibility code can be licensed independently.
+
+
+## Latest dependency assessment
+
+`PORTABLE_API_ASSESSMENT.md` documents the original M3G and MMAPI usage. The key finding is that M3G is deeply involved in scene/model loading and camera projection in `n.java`; an availability probe or reflection wrapper cannot create a working MIDP-only renderer. MMAPI in `o.java` is a more practical optional feature and may be replaced with silent playback, but callers still need auditing before that is safe. The original `House.java` DirectUtils call has a standard MIDP horizontal-flip helper available, but there is not yet a `portable/src/House.java` call-site replacement. No complete source build or playable JAR exists yet.

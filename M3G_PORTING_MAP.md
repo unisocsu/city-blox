@@ -286,3 +286,47 @@ The Y axis is inverted for screen coordinates. The method writes the resulting X
 ### Verified scope versus remaining work
 
 This section is based on the checked-in decompiled `original/n.java` and `original/d.java`. It is an analysis of their behavior, not an implemented or tested replacement. No generated OBJ package, preview images, or playable JAR are present in this repository at this point; earlier conversational references to such exports should not be treated as committed project artifacts.
+
+
+## House render-call analysis
+
+A closer inspection of `original/House.java` shows how the loaded meshes are selected and transformed during gameplay.
+
+### Model families loaded by House
+
+The game derives a model variant from `bl` and loads four related families:
+
+- `cy`: mesh ID `9 + bl`
+- `cB`: mesh ID `19 + bl`
+- `cz`: mesh ID `29 + bl`
+- `cA`: mesh ID `39 + bl`
+
+It also loads three fixed meshes: `cC` = mesh 9, `cD` = mesh 8, and `cE` = mesh 7.
+
+This shows that the 19 mesh IDs are organized into four variant families plus three fixed scene objects.
+
+### Per-frame draw behavior observed
+
+- Mesh 9 (`cC`) is reset and drawn while `bs <= 5`.
+- Mesh 8 (`cD`) is reset, translated by `(aK, aL, 0)`, rotated around Z by `aM / 540.0` turns, then drawn in the applicable branch.
+- Mesh 7 (`cE`) is reset and translated by `(aK, aL, 0)` before drawing in its branch.
+- The shared helper `House.b(x,y,z,rotZ,rotY)` selects a mesh based on sentinel values:
+  - `rotZ == 888`: choose `cA` or `cz` depending on `bD`.
+  - `rotZ == 999`: choose `cB`.
+  - otherwise choose `cy`.
+  It resets the selected mesh, translates by `(x,y,z)`, rotates around Z by `rotZ / 360.0` turns and around Y by `rotY / 360.0` turns, then renders it.
+- Additional 2D drawing follows the M3G frame setup; the meshes are composited with ordinary MIDP Graphics calls rather than replacing the entire frame.
+
+### Practical implementation consequence
+
+The first renderer milestone should target these concrete operations:
+
+1. Select one of the four model families by variant.
+2. Reset a model instance transform.
+3. Apply translation, Z rotation and Y rotation in the same order as the original helper.
+4. Project and draw its triangles.
+5. Preserve the interleaving order with surrounding MIDP 2D drawing.
+
+The `888` and `999` values are selection sentinels, not literal rotation angles; the helper resets them to zero before applying transforms.
+
+This is analysis of checked-in `original/House.java` call sites, not an implementation. It does not yet establish semantic names or visual purpose for every mesh family.

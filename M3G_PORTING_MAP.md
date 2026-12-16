@@ -231,3 +231,58 @@ A local diagnostic export was generated for all 19 Mesh objects:
 - Mesh user ID 9 has no texture-coordinate array in its VertexBuffer and is exported as geometry-only.
 
 The archive is a private analysis artifact and is not committed to this public repository because it contains extracted proprietary game assets. The export preserves local mesh geometry and material/texture links, but does not yet apply World/Group parent transforms, animation, camera projection, runtime game transforms or full M3G lighting. It is therefore useful for inspection and further conversion, not a ready-to-use replacement game asset pack.
+
+
+## Camera and projection analysis from `original/n.java`
+
+A closer read of the original scene helper identifies the exact responsibilities a fallback must preserve.
+
+### Viewport setup
+
+The initialization method receives `top`, `width`, and `height`. It stores these as `l`, `m`, and `n`, then computes two aspect-related factors:
+
+```java
+j = (float)m / (float)(n - top) * 0.7f + 0.3f;
+k = (float)(n - top) / (float)m * 0.7f + 0.3f;
+```
+
+The camera perspective is then configured with:
+- vertical field-of-view argument: `fov * k`
+- aspect argument: `j`
+- near plane: `10.0f`
+- far plane: `10000.0f`
+
+The 0.7/0.3 blend is game-specific; a replacement should preserve it rather than substitute the raw screen aspect ratio.
+
+### Camera basis
+
+The nine-float camera method accepts a camera position `(x,y,z)`, a direction vector, and an up vector. It computes a normalized right vector from the direction/up cross product, then recomputes an orthogonal up vector. It writes a 4x4 camera transform and calls `Graphics3D.setCamera`.
+
+The method also clamps near-zero direction/up components to zero before calculating the basis. A portable implementation should preserve this normalization and the same coordinate handedness.
+
+### Point projection
+
+The original projection method performs these operations in order:
+
+1. Copy the camera transform into a scratch transform.
+2. Invert it to obtain the view transform.
+3. Transform the supplied 4-component point into camera space.
+4. Obtain the camera projection matrix and transform the point again.
+5. Divide clip-space X and Y by W.
+6. Convert normalized coordinates into pixels:
+   - `screenX = 0.5 * width * clipX / W + width / 2`
+   - `screenY = -0.5 * height * clipY / W + height / 2`
+
+The Y axis is inverted for screen coordinates. The method writes the resulting X and Y back into the caller's float array. It does not itself perform clipping or depth rejection.
+
+### Consequences for the MIDP fallback
+
+- The portable renderer must use the same viewport top/height convention. The Graphics clip begins at `top`, while the projection's vertical pixel conversion uses the full stored `height`; callers may depend on this distinction.
+- It must preserve the blended perspective parameters and the 10/10000 near/far planes.
+- It must support per-instance transforms because `d.java` stores a separate transform for each Mesh instance and applies post-translation and post-rotation.
+- It must not silently return 2D coordinates for points behind the camera or with near-zero W. Those cases need explicit handling and regression tests.
+- A first MIDP renderer milestone can implement camera-space projection and wireframe/flat-triangle drawing, then add texture mapping only after the projection matches the original.
+
+### Verified scope versus remaining work
+
+This section is based on the checked-in decompiled `original/n.java` and `original/d.java`. It is an analysis of their behavior, not an implemented or tested replacement. No generated OBJ package, preview images, or playable JAR are present in this repository at this point; earlier conversational references to such exports should not be treated as committed project artifacts.

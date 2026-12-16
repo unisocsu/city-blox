@@ -1,0 +1,43 @@
+# City Bloxx portability work
+
+## Confirmed from the supplied Nokia 6300 JAR
+
+The manifest declares **CLDC 1.0 + MIDP 2.0**. The bytecode references these API families:
+
+- Standard MIDP UI: Canvas, Graphics, Image, Form, Command and TextField.
+- RMS: RecordStore.
+- JSR-184 / M3G: Graphics3D, Loader, World, Mesh, Camera and Transform.
+- JSR-135 / MMAPI: Manager, Player, PlayerListener and VolumeControl.
+- Nokia extensions:
+  - `com.nokia.mid.ui.FullCanvas` in the game canvas.
+  - `com.nokia.mid.ui.DirectUtils` for a transformed image draw.
+  - `com.nokia.mid.ui.DeviceControl.startVibra` for vibration.
+  - A Nokia localization/platform helper that checks the Nokia platform and can terminate on a non-Nokia device.
+
+## Work started in this branch
+
+The first portable compatibility helpers are in `portable/src/cityblox/compat`:
+
+- `OptionalApis` probes optional API classes without importing them.
+- `RuntimeProfile` reads standard Java ME properties and the actual Canvas dimensions.
+- `KeyMapper` translates runtime key codes to game actions; it does not assume Nokia numeric key codes.
+
+These are support classes, not yet wired into the decompiled game.
+
+## Next integration steps
+
+1. Replace the Nokia-only canvas base with standard MIDP `Canvas` and move softkey behavior to MIDP `Command` handling.
+2. Replace Nokia vibration with a no-op-by-default haptics service; optional vendor vibration can be added behind a separate adapter.
+3. Replace the Nokia localization helper with a standard resource reader and remove the Nokia platform hard-exit.
+4. Replace the DirectGraphics transformed draw with a verified MIDP `Graphics.drawRegion` transform.
+5. Isolate M3G and MMAPI behind optional services. Do not load either API during startup when it is absent.
+6. Determine whether the M3G scene can be replaced with a 2D renderer on MIDP-only devices.
+7. Build against a real CLDC 1.0 / MIDP 2.0 SDK and test on more than one emulator/runtime.
+
+## Important status
+
+No complete portable game build or playable JAR is produced yet. The original decompiled classes remain reference material. The next step is integration and compilation against a real Java ME SDK.
+
+## Source and licensing
+
+The original Nokia game assets and decompiled code are not copied into the new compatibility package. Before publishing original game assets, music, or decompiled game code, confirm redistribution rights. New compatibility code can be licensed independently.

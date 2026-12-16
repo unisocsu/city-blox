@@ -1,0 +1,38 @@
+Summary for cityblox.jar
+Decompiled with CFR 0.152
+
+
+g
+----------------------------
+
+b(int java.lang.String[] )
+  Unable to fully structure code
+
+
+House
+----------------------------
+
+a(int int )
+  Unable to fully structure code
+A()
+  Unable to fully structure code
+u(int )
+  Unable to fully structure code
+z(int )
+  Unable to fully structure code
+
+
+j
+----------------------------
+
+a(int )
+  Unable to fully structure code
+
+
+k
+----------------------------
+
+b(int int )
+  Unable to fully structure code
+a(int )
+  Unable to fully structure code

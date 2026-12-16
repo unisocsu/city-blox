@@ -219,3 +219,15 @@ A private flat-shaded geometry contact sheet was generated for visual inspection
 - The current preview uses local vertex coordinates and neutral flat shading. It does not yet apply the full scene graph transforms or animate objects.
 - Next, reconstruct each mesh's local transform and parent/world relationships, decode the appearance/material state, then render textured meshes. After that, the game code's per-frame transforms and camera can be ported to a MIDP 2D renderer or pre-rendered sprite frames.
 - This is still analysis tooling and documentation; no playable replacement JAR has been built yet.
+
+
+### Private OBJ export generated
+
+A local diagnostic export was generated for all 19 Mesh objects:
+- One Wavefront OBJ and MTL pair per Mesh user ID.
+- Local vertex positions and decoded UV coordinates are included.
+- Faces are grouped by submesh and assigned the material/texture reference from the corresponding M3G Appearance.
+- All 17 embedded Image2D textures were exported as PNG files and linked from the MTL files.
+- Mesh user ID 9 has no texture-coordinate array in its VertexBuffer and is exported as geometry-only.
+
+The archive is a private analysis artifact and is not committed to this public repository because it contains extracted proprietary game assets. The export preserves local mesh geometry and material/texture links, but does not yet apply World/Group parent transforms, animation, camera projection, runtime game transforms or full M3G lighting. It is therefore useful for inspection and further conversion, not a ready-to-use replacement game asset pack.

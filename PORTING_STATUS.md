@@ -27,7 +27,7 @@ The portable compatibility helpers are in `portable/src/cityblox/compat`:
 - `portable/src/p.java` is a drop-in portable replacement for the Nokia `FullCanvas` class. It uses standard MIDP `Canvas` and `CommandListener` APIs, retaining game callbacks and softkey label painting.
 - `portable/src/b.java` is a drop-in replacement for the Nokia vibration wrapper. It defaults to silent haptics and allows an optional runtime adapter through `setHaptics`.
 
-These are support classes, not yet wired into the decompiled game. They were syntax-checked with a minimal MIDP Canvas stub; this is not a substitute for compiling against a real CLDC/MIDP SDK.
+These are support classes and replacement source files, not yet a complete game build. The new `p.java` and `b.java` replacements were compiled together against a minimal local MIDP API stub (including `Canvas`, `CommandListener`, `Display`, and the game-facing interfaces); this catches Java syntax and basic signature mismatches but is not a substitute for compiling against a real CLDC/MIDP SDK.
 
 ## Next integration steps
 

@@ -31,8 +31,8 @@ These are support classes and replacement source files, not yet a complete game 
 
 ## Next integration steps
 
-1. The portable canvas and vibration wrappers now exist as replacement source files under `portable/src`; they still need to be selected by the portable build instead of the original Nokia-dependent files.
-2. Replace the Nokia localization helper call path in the portable game source and remove any platform hard-exit. The standalone `Localization` reader is ready, but the decompiled `g.java`/game call sites have not yet been integrated.
+1. The portable canvas and vibration wrappers now exist as replacement source files under `portable/src`. The Canvas replacement also now preserves the original Nokia `-6`/`-7` softkey dispatch to the left/right MIDP Commands. They still need to be selected by a portable build.
+2. `portable/src/g.java` now preserves the game's resource-index and asset-loading logic while routing localized text lookups to `cityblox.compat.Localization`. It no longer imports or invokes `com.nokia.mid.appl.bloxx.a`, so the Nokia manifest/platform guard and `System.exit(0)` path are bypassed in this portable source set. The language resource files themselves are not copied into the repository; packaging still needs a lawful source for them.
 3. The only `DirectGraphics` call found in `House.java` uses `FLIP_HORIZONTAL` (`0x2000`) with a `LEFT | TOP` anchor. `NokiaGraphicsCompat.drawHorizontalFlip` maps this to MIDP 2.0 `Graphics.drawRegion(..., Sprite.TRANS_MIRROR, ..., Graphics.LEFT | Graphics.TOP)`. The original `House.java` call still needs to be changed in the portable game source.
 4. Isolate M3G and MMAPI behind optional services. Do not load either API during startup when it is absent.
 5. Determine whether the M3G scene can be replaced with a 2D renderer on MIDP-only devices.

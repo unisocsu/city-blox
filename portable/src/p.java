@@ -46,7 +46,18 @@ public final class p extends Canvas implements m, CommandListener {
 
     protected final void keyPressed(int keyCode) {
         try {
-            if (keyCode != -11 && keyCode != -12 && this.a != null) {
+            if (this.a == null) {
+                return;
+            }
+            if (keyCode == -6) {
+                if (this.d != null) {
+                    this.a.b(this.d);
+                }
+            } else if (keyCode == -7) {
+                if (this.e != null) {
+                    this.a.b(this.e);
+                }
+            } else if (keyCode != -11 && keyCode != -12) {
                 this.a.m(keyCode);
             }
         } catch (Throwable ignored) {
@@ -147,9 +158,7 @@ public final class p extends Canvas implements m, CommandListener {
 
     private boolean isRightCommand(Command command) {
         int type = command.getCommandType();
-        return type == Command.BACK || type == Command.CANCEL
-            || type == Command.STOP || type == Command.EXIT
-            ;
+        return type == 2 || type == 3 || type == 6 || type == 7;
     }
 
     private void removeTrackedCommand(Command command) {

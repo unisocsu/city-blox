@@ -12,8 +12,8 @@ import javax.microedition.lcdui.Graphics;
  * Limitations of this first version:
  * - A triangle is skipped if any vertex is behind the camera or outside the
  *   near/far clip depth range. Polygon clipping is not implemented.
- * - Filled triangles are drawn in index-buffer order; there is no Z-buffer or
- *   depth sorting yet. Callers should supply back-to-front triangle order.
+ * - Filled triangles use average-vertex-depth painter sorting; intersecting
+ *   geometry can still require a real Z-buffer.
  * - No texture mapping or lighting is implemented yet.
  */
 public final class Software3DRenderer {
@@ -24,6 +24,8 @@ public final class Software3DRenderer {
     private float[] screenY = new float[0];
     private float[] depth = new float[0];
     private boolean[] valid = new boolean[0];
+    private int[] triangleOrder = new int[0];
+    private float[] triangleDepth = new float[0];
     private final float[] camera = new float[4];
     private final float[] clip = new float[4];
 
@@ -44,8 +46,8 @@ public final class Software3DRenderer {
     }
 
     /**
-     * Draws flat-filled triangles in supplied index order.
-     * Supply triangles back-to-front to reduce visible overdraw errors.
+     * Draws flat-filled triangles after sorting them back-to-front by their
+     * average projected depth. Intersecting triangles may still overlap wrong.
      */
     public void drawFlat(Graphics graphics, float[] vertices,
                          int[] triangles, float[] view,
@@ -78,13 +80,21 @@ public final class Software3DRenderer {
         projectVertices(vertices, vertexCount, view, projection,
                         viewportX, viewportY, viewportWidth, viewportHeight);
 
+        int triangleCount = triangles.length / 3;
+        if (mode == MODE_FLAT) {
+            ensureTriangleCapacity(triangleCount);
+            sortTrianglesBackToFront(triangles, triangleCount, vertexCount);
+        }
+
         int oldColor = graphics.getColor();
         graphics.setColor(color);
         int i;
-        for (i = 0; i < triangles.length; i += 3) {
-            int ia = triangles[i];
-            int ib = triangles[i + 1];
-            int ic = triangles[i + 2];
+        for (i = 0; i < triangleCount; i++) {
+            int triangleOffset = (mode == MODE_FLAT)
+                    ? triangleOrder[i] * 3 : i * 3;
+            int ia = triangles[triangleOffset];
+            int ib = triangles[triangleOffset + 1];
+            int ic = triangles[triangleOffset + 2];
             if (ia < 0 || ib < 0 || ic < 0
                     || ia >= vertexCount || ib >= vertexCount
                     || ic >= vertexCount) {
@@ -120,6 +130,49 @@ public final class Software3DRenderer {
         screenY = new float[count];
         depth = new float[count];
         valid = new boolean[count];
+    }
+
+    private void ensureTriangleCapacity(int count) {
+        if (triangleOrder.length >= count) {
+            return;
+        }
+        triangleOrder = new int[count];
+        triangleDepth = new float[count];
+    }
+
+    /** Sorts far-to-near; normalized depth is -1 near and +1 far. */
+    private void sortTrianglesBackToFront(int[] triangles, int count,
+                                          int vertexCount) {
+        int i;
+        for (i = 0; i < count; i++) {
+            int p = i * 3;
+            int a = triangles[p];
+            int b = triangles[p + 1];
+            int c = triangles[p + 2];
+            triangleOrder[i] = i;
+            if (a < 0 || b < 0 || c < 0
+                    || a >= vertexCount || b >= vertexCount
+                    || c >= vertexCount
+                    || !valid[a] || !valid[b] || !valid[c]) {
+                triangleDepth[i] = -2.0f;
+            } else {
+                triangleDepth[i] = (depth[a] + depth[b] + depth[c])
+                        * 0.3333333333f;
+            }
+        }
+
+        /* Stable insertion sort, descending depth (far to near). */
+        for (i = 1; i < count; i++) {
+            int item = triangleOrder[i];
+            float itemDepth = triangleDepth[item];
+            int j = i - 1;
+            while (j >= 0
+                    && triangleDepth[triangleOrder[j]] < itemDepth) {
+                triangleOrder[j + 1] = triangleOrder[j];
+                j--;
+            }
+            triangleOrder[j + 1] = item;
+        }
     }
 
     private void projectVertices(float[] vertices, int count,

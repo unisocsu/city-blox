@@ -62,3 +62,10 @@ Added `portable/src/o.java`, a silent replacement for the original JSR-135 playe
 Added `portable/patches/House.java.patch`. It removes the sole Nokia UI import found in the original `House.java` and replaces its `DirectGraphics.FLIP_HORIZONTAL` draw with `NokiaGraphicsCompat.drawHorizontalFlip(...)`. The patch is intentionally separate from the decompiled reference file: apply it to a locally authorized working copy of `House.java`, then include that patched class in the portable source set. The repository's original reference file is not modified.
 
 The patch resolves the identified Nokia-specific graphics dependency in `House.java`; it does not solve the M3G dependency. The game still cannot run on a MIDP-only JVM until the M3G scene/model pipeline is implemented or replaced, and the complete game source set is assembled and compiled.
+
+
+## M3G dependency map
+
+Added `M3G_PORTING_MAP.md`, based on inspection of the original `n.java`, `d.java`, and their call sites in `House.java`. It records the scene helper's operations (initialization, target binding, model loading/caching, camera transforms, point projection and mesh rendering) and the mesh wrapper's transform/render responsibilities. It also records why a no-op replacement would be incorrect and proposes a two-backend migration: retain M3G where available, and build a separate MIDP 2D renderer after inventorying/converting the model assets.
+
+This is analysis and architecture documentation only. No replacement renderer or converted model assets have been implemented, and the game is still not playable from the portable source set.

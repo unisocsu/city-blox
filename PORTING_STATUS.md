@@ -12,17 +12,18 @@ The manifest declares **CLDC 1.0 + MIDP 2.0**. The bytecode references these API
   - `com.nokia.mid.ui.FullCanvas` in the game canvas.
   - `com.nokia.mid.ui.DirectUtils` for a transformed image draw.
   - `com.nokia.mid.ui.DeviceControl.startVibra` for vibration.
-  - A Nokia localization/platform helper that checks the Nokia platform and can terminate on a non-Nokia device.
+  - A Nokia localization/platform helper whose static initializer reads the `Nokia-Platform` manifest attribute and calls `System.exit(0)` if the runtime platform does not match. `g.java` calls this helper for localized strings, so the dependency must be removed from the portable build.
 
 ## Work started in this branch
 
-The first portable compatibility helpers are in `portable/src/cityblox/compat`:
+The portable compatibility helpers are in `portable/src/cityblox/compat`:
 
 - `OptionalApis` probes optional API classes without importing them.
 - `RuntimeProfile` reads standard Java ME properties and the actual Canvas dimensions.
 - `KeyMapper` translates runtime key codes to game actions; it does not assume Nokia numeric key codes.
 - `Localization` reads the indexed `lang.*` resource format without loading the Nokia platform-checking helper.
 - `Haptics` defines an optional vibration service with a silent default, so vibration is never required for gameplay.
+- `NokiaGraphicsCompat` replaces the specific Nokia horizontal-flip operation with standard MIDP 2.0 image-region drawing.
 
 These are support classes, not yet wired into the decompiled game. They were syntax-checked with a minimal MIDP Canvas stub; this is not a substitute for compiling against a real CLDC/MIDP SDK.
 
@@ -31,7 +32,7 @@ These are support classes, not yet wired into the decompiled game. They were syn
 1. Replace the Nokia-only canvas base with standard MIDP `Canvas` and move softkey behavior to MIDP `Command` handling.
 2. Replace Nokia vibration with a no-op-by-default haptics service; optional vendor vibration can be added behind a separate adapter.
 3. Replace the Nokia localization helper with a standard resource reader and remove the Nokia platform hard-exit.
-4. Replace the DirectGraphics transformed draw with a verified MIDP `Graphics.drawRegion` transform.
+4. The only `DirectGraphics` call found in `House.java` uses `FLIP_HORIZONTAL` (`0x2000`) with a `LEFT | TOP` anchor. `NokiaGraphicsCompat.drawHorizontalFlip` now maps this to MIDP 2.0 `Graphics.drawRegion(..., Sprite.TRANS_MIRROR, ..., Graphics.LEFT | Graphics.TOP)`. The original `House.java` call still needs to be changed in the portable game source; the helper is not yet wired in.
 5. Isolate M3G and MMAPI behind optional services. Do not load either API during startup when it is absent.
 6. Determine whether the M3G scene can be replaced with a 2D renderer on MIDP-only devices.
 7. Build against a real CLDC 1.0 / MIDP 2.0 SDK and test on more than one emulator/runtime.

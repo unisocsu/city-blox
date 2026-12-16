@@ -50,3 +50,8 @@ The original Nokia game assets and decompiled code are not copied into the new c
 ## Latest dependency assessment
 
 `PORTABLE_API_ASSESSMENT.md` documents the original M3G and MMAPI usage. The key finding is that M3G is deeply involved in scene/model loading and camera projection in `n.java`; an availability probe or reflection wrapper cannot create a working MIDP-only renderer. MMAPI in `o.java` is a more practical optional feature and may be replaced with silent playback, but callers still need auditing before that is safe. The original `House.java` DirectUtils call has a standard MIDP horizontal-flip helper available, but there is not yet a `portable/src/House.java` call-site replacement. No complete source build or playable JAR exists yet.
+
+
+## MMAPI-free audio compatibility source
+
+Added `portable/src/o.java`, a silent replacement for the original JSR-135 player manager. It preserves the four public method signatures used by the game (`a(int, boolean)`, `a(boolean)`, `a(int, int)`, and `a()`) and has no compile-time references to `javax.microedition.media`. This allows a MIDP-only build to link without MMAPI, at the cost of disabling music and sound effects in this profile. It is a deliberate first compatibility backend, not an audio implementation. The original `original/o.java` remains unchanged as reference source.

@@ -62,3 +62,31 @@ No M3G replacement backend or converted model assets are included yet. The exist
 The current `portable-midp` Git tree contains source files and documentation but no model or image assets with extensions such as `.m3g`, `.png`, `.jpg`, `.gif`, `.bin` or `.dat`. The original JAR is not currently available as a mounted file in this working session, so its archive contents could not be inventoried in this step.
 
 Before attempting model conversion, extract a resource manifest from the original JAR: archive path, byte size, file type, and (for M3G files) the mesh IDs and World objects they contain. Do not commit copyrighted game assets to the public repository unless redistribution rights are confirmed. The inventory can be performed locally without publishing the assets.
+
+
+## Confirmed original-JAR resource inventory (re-upload inspected)
+
+The uploaded JAR is a MIDlet named City Bloxx, version 1.0.12, with CLDC 1.0 / MIDP 2.0 manifest metadata and a Nokia platform declaration. The archive contains 82 entries.
+
+| Entry | Size | Identification |
+|---|---:|---|
+| `90` | 121,614 bytes | Confirmed JSR-184 / M3G binary resource. Its first bytes contain the `JSR184` identifier. |
+| `80`–`88` | 17,993 bytes total | Nine Standard MIDI files (SMF); each begins with `MThd`. Embedded track names include title, test, city, fanfare and Nokia feedback/milestone/explosion cues. |
+| `r0` | 65,955 bytes | Packed image bank. Its first 368 bytes are a 92-entry big-endian offset table; 81 positive entries point to embedded PNG images. The inspected images include gameplay/UI artwork and sprite-like elements. |
+| `lang.*` | 47 files | Localized text resources, including `lang.he-IL`. |
+| `m` | 388 bytes | Opaque binary resource; not identified yet. |
+| `icon.png` | 1,200 bytes | MIDlet icon. |
+| `*.class` | 19 class files | Compiled application classes, including Nokia-specific package classes. |
+
+### What this changes
+
+- The M3G blocker is now narrowed to one confirmed resource file, `/90`, rather than an unknown collection of model files.
+- The game does have a substantial 2D image bank: 81 PNG images are packed into `r0`. This gives us material for a possible MIDP 2D renderer, although it does not prove that all 3D scene elements can be replaced by existing sprites.
+- The audio files are standard MIDI containers, but playback still depends on MMAPI or a device-specific sound implementation.
+- The archive confirms Hebrew localization data exists; the existing portable localization layer should be tested against `lang.he-IL`.
+
+### Remaining asset analysis
+
+The M3G file still needs structural parsing to enumerate its World, Mesh IDs, materials, textures, and animation tracks. The resource IDs requested by the game-facing loader include mesh IDs `7–13`, `20–23`, `30–33`, and `40–43`, loaded from resource ID `-2147483558`; the loader masks the sign bit and therefore resolves that resource to `/90`.
+
+The original JAR is being used as a local analysis source. Its proprietary assets and decompiled application code are not copied into the public portable source tree.

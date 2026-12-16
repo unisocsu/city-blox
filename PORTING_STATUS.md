@@ -100,3 +100,10 @@ Important limitations:
 - No original M3G model data is embedded in this new source file, and no runnable JAR is produced by this commit.
 
 Next implementation step: add a MIDP `Graphics`-based triangle/wireframe renderer that consumes decoded vertex/index arrays, then compare projected reference points against the original camera equations.
+
+
+## MIDP triangle renderer milestone
+
+Added `portable/src/cityblox/render/Software3DRenderer.java`. It uses only MIDP `Graphics` drawing operations plus the new software math utilities. It accepts packed XYZ vertices, triangle index triples, and view/projection matrices; it projects vertices and draws wireframe or flat-filled triangles. Projected vertex buffers are retained by the renderer to avoid allocating per vertex on every frame.
+
+This is not yet a complete M3G replacement or a playable game. It currently skips a whole triangle if one of its vertices is behind the camera or outside normalized depth, has no polygon clipping or Z-buffer, draws filled triangles in supplied order, and has no texture mapping, lighting, animation or scene hierarchy. It is not yet connected to `House.java` or to converted model assets. The source has not been compiled against a real CLDC 1.0 / MIDP 2.0 SDK or tested on the target handset.

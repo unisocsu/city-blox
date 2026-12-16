@@ -182,3 +182,40 @@ The next reference chain was also decoded: Mesh → submesh Appearance → Textu
 The repeated Image2D object 4 is a shared texture used by many meshes. Image2D object 16 is another shared texture used by meshes 20–23. Image2D objects 13–15 are small 16×16 / 8×8 textures; the remaining building textures are mainly 32×32 or 64×64. The textures were decoded into a private local contact sheet for inspection; no proprietary texture files were added to the public repository.
 
 This mapping narrows the 2D-renderer work: the geometry still needs decoding or pre-rendering, but the texture dependencies and sharing relationships are now known.
+
+
+### Reconstructed geometry — vertex and triangle data decoded
+
+The binary geometry has now been decoded as well, not just enumerated. For all 19 Mesh objects, the parser followed the Mesh → VertexBuffer → position VertexArray and Mesh → TriangleStripArray references, decoded the vertex values using each buffer's position bias and scale, and expanded triangle strips into individual triangles.
+
+| Mesh user ID | Vertices | Triangles |
+|---:|---:|---:|
+| 7 | 11 | 6 |
+| 8 | 8 | 4 |
+| 9 | 132 | 44 |
+| 10 | 42 | 32 |
+| 11 | 42 | 32 |
+| 12 | 42 | 32 |
+| 13 | 42 | 32 |
+| 20 | 36 | 28 |
+| 21 | 36 | 28 |
+| 22 | 36 | 28 |
+| 23 | 84 | 28 |
+| 30 | 190 | 93 |
+| 31 | 224 | 143 |
+| 32 | 132 | 58 |
+| 33 | 365 | 215 |
+| 40 | 176 | 86 |
+| 41 | 613 | 300 |
+| 42 | 465 | 204 |
+| 43 | 316 | 150 |
+ 
+A private flat-shaded geometry contact sheet was generated for visual inspection. It is a diagnostic preview of the decoded local mesh geometry, not a faithful in-game screenshot: node/world transforms, camera, material lighting, texture coordinates and final texture rendering have not yet been applied in that preview.
+
+### Geometry decoding caveats and next implementation work
+
+- The preview confirms that vertex and triangle-strip data are parseable for every mesh requested by the game.
+- The mesh shapes are not all complete buildings by themselves: several are box-like pieces or narrow structural components. The game combines and transforms these parts during play.
+- The current preview uses local vertex coordinates and neutral flat shading. It does not yet apply the full scene graph transforms or animate objects.
+- Next, reconstruct each mesh's local transform and parent/world relationships, decode the appearance/material state, then render textured meshes. After that, the game code's per-frame transforms and camera can be ported to a MIDP 2D renderer or pre-rendered sprite frames.
+- This is still analysis tooling and documentation; no playable replacement JAR has been built yet.

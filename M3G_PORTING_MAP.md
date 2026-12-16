@@ -55,3 +55,10 @@ This confirms that the M3G code is not a decorative feature isolated from gamepl
 ## Current limitation
 
 No M3G replacement backend or converted model assets are included yet. The existing portable source files therefore do not form a playable build. The original decompiled files remain reference-only; this document does not copy them into the portable source set.
+
+
+## Asset inventory status
+
+The current `portable-midp` Git tree contains source files and documentation but no model or image assets with extensions such as `.m3g`, `.png`, `.jpg`, `.gif`, `.bin` or `.dat`. The original JAR is not currently available as a mounted file in this working session, so its archive contents could not be inventoried in this step.
+
+Before attempting model conversion, extract a resource manifest from the original JAR: archive path, byte size, file type, and (for M3G files) the mesh IDs and World objects they contain. Do not commit copyrighted game assets to the public repository unless redistribution rights are confirmed. The inventory can be performed locally without publishing the assets.

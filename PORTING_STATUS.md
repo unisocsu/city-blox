@@ -73,6 +73,9 @@ This is analysis and architecture documentation only. No replacement renderer or
 
 ## Original JAR re-inspected
 
-The user re-uploaded the original City Bloxx JAR and its archive was inspected locally. It contains 82 entries. The resource named `90` is confirmed as the sole M3G binary (`JSR184` signature, 121,614 bytes). The game requests mesh IDs 7–13, 20–23, 30–33 and 40–43 from this resource. Resources `80`–`88` are nine Standard MIDI files. The `r0` packed image bank is 65,955 bytes and contains 81 embedded PNGs indexed by a 92-entry offset table. There are 47 localized text files, including Hebrew `lang.he-IL`. The separate `m` resource remains unidentified.
+The user re-uploaded the original City Bloxx JAR and its archive was inspected locally. It contains 82 entries. The resource named `90` is confirmed as the sole M3G binary (`JSR184` signature, 121,614 bytes). The game requests mesh IDs 7–13, 20–23, 30–33 and 40–43 from this resource. Resources `80`–`88` are nine Standard MIDI files. The `r0` packed image bank is 65,955 bytes and contains 80 valid embedded PNGs plus one unidentified image-bank chunk indexed by a 92-entry offset table. There are 43 localized text files, including Hebrew `lang.he-IL`. The separate `m` resource remains unidentified.
 
 See `M3G_PORTING_MAP.md` for the verified inventory and implications. This materially narrows the next task: structurally inspect resource `90` and map its mesh IDs to the existing 2D PNG assets. The JAR's proprietary assets remain local and have not been committed to the public repository.
+
+
+Further inspection of `r0` produced a private contact sheet of the 80 valid PNGs. It confirms that the bank includes UI/HUD icons, digits, colored block/building pieces, small environmental sprites (tree, clouds, balloon, crane-like object), and medal/badge artwork. This provides reusable 2D art for parts of a fallback renderer, but does not by itself replace the M3G models. One image-bank chunk is still unidentified.

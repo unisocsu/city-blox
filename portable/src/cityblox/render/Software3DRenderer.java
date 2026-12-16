@@ -27,7 +27,6 @@ public final class Software3DRenderer {
     private int[] triangleOrder = new int[0];
     private float[] triangleDepth = new float[0];
     private final float[] camera = new float[4];
-    private final float[] clip = new float[4];
 
     public Software3DRenderer() {
     }

@@ -330,3 +330,10 @@ The first renderer milestone should target these concrete operations:
 The `888` and `999` values are selection sentinels, not literal rotation angles; the helper resets them to zero before applying transforms.
 
 This is analysis of checked-in `original/House.java` call sites, not an implementation. It does not yet establish semantic names or visual purpose for every mesh family.
+
+
+## First MIDP software renderer milestone
+
+Added `portable/src/cityblox/render/Software3DRenderer.java`, a MIDP `Graphics`-based triangle renderer that consumes packed XYZ vertex arrays and triangle index triples. It transforms vertices through supplied view and projection matrices, caches projected screen coordinates between frames, and can draw either wireframe edges or flat-filled triangles using standard MIDP drawing calls.
+
+This is an actual drawing component, but it is not yet connected to `House.java` or to the decoded M3G object data. It deliberately does not load M3G files. Current limitations are important: triangles crossing the near plane are skipped rather than clipped, there is no Z-buffer, filled triangles are drawn in caller-supplied index order (so callers must provide back-to-front order where possible), and texture mapping, materials, lighting, animation and M3G scene hierarchy are not implemented. The next steps are to build a lawful model-data conversion pipeline, add depth ordering/clipping, and integrate the renderer behind a scene facade while preserving the original game's 2D/3D composition.

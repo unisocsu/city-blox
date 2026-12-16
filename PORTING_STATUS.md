@@ -55,3 +55,10 @@ The original Nokia game assets and decompiled code are not copied into the new c
 ## MMAPI-free audio compatibility source
 
 Added `portable/src/o.java`, a silent replacement for the original JSR-135 player manager. It preserves the four public method signatures used by the game (`a(int, boolean)`, `a(boolean)`, `a(int, int)`, and `a()`) and has no compile-time references to `javax.microedition.media`. This allows a MIDP-only build to link without MMAPI, at the cost of disabling music and sound effects in this profile. It is a deliberate first compatibility backend, not an audio implementation. The original `original/o.java` remains unchanged as reference source.
+
+
+## Nokia graphics call-site patch
+
+Added `portable/patches/House.java.patch`. It removes the sole Nokia UI import found in the original `House.java` and replaces its `DirectGraphics.FLIP_HORIZONTAL` draw with `NokiaGraphicsCompat.drawHorizontalFlip(...)`. The patch is intentionally separate from the decompiled reference file: apply it to a locally authorized working copy of `House.java`, then include that patched class in the portable source set. The repository's original reference file is not modified.
+
+The patch resolves the identified Nokia-specific graphics dependency in `House.java`; it does not solve the M3G dependency. The game still cannot run on a MIDP-only JVM until the M3G scene/model pipeline is implemented or replaced, and the complete game source set is assembled and compiled.

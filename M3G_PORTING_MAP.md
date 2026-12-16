@@ -87,7 +87,7 @@ The uploaded JAR is a MIDlet named City Bloxx, version 1.0.12, with CLDC 1.0 / M
 
 ### Remaining asset analysis
 
-The M3G file still needs structural parsing to enumerate its World, Mesh IDs, materials, textures, and animation tracks. The resource IDs requested by the game-facing loader include mesh IDs `7–13`, `20–23`, `30–33`, and `40–43`, loaded from resource ID `-2147483558`; the loader masks the sign bit and therefore resolves that resource to `/90`.
+The M3G file's structure and Mesh IDs have now been parsed; see the detailed results below. The resource IDs requested by the game-facing loader include mesh IDs `7–13`, `20–23`, `30–33`, and `40–43`, loaded from resource ID `-2147483558`; the loader masks the sign bit and therefore resolves that resource to `/90`.
 
 The original JAR is being used as a local analysis source. Its proprietary assets and decompiled application code are not copied into the public portable source tree.
 
@@ -102,3 +102,52 @@ A private contact sheet was generated from the 80 valid PNGs. It shows that the 
 - Planet/space-themed illustrations and medal/badge graphics.
 
 This is promising for a 2D compatibility renderer: we are not starting from zero on art assets. However, the contact sheet alone does not establish how the original game composes or animates every sprite, nor whether the M3G meshes have direct 2D equivalents. The unidentified final image-bank chunk also remains to be decoded.
+
+
+## Parsed M3G structure — resource `/90`
+
+The binary structure of `/90` was parsed against the JSR-184 file format. This is no longer just a magic-byte identification.
+
+- File size: 121,614 bytes. Header version: 1.0. External references: none.
+- Authoring field: `HI 3D Text plug-in for 3ds max`.
+- Four sections: 60 bytes, 13 bytes (empty), 119,664 bytes, and 1,865 bytes. All four use the uncompressed section scheme.
+- 270 serialized objects were read across the sections.
+- Object type counts: 19 Mesh, 1 World, 1 Camera, 57 VertexArray, 19 VertexBuffer, 44 TriangleStripArray, 44 Material, 44 Appearance, 17 Image2D, 17 Texture2D, 3 CompositingMode, 2 PolygonMode and 1 AnimationController, plus the file header.
+
+### Confirmed Mesh user IDs
+
+All 19 Mesh objects in the file have user IDs that match the complete set requested by the game's loader:
+
+| Mesh user ID | M3G object index | Submesh count |
+|---:|---:|---:|
+| 7 | 261 | 2 |
+| 8 | 260 | 1 |
+| 9 | 269 | 5 |
+| 10 | 252 | 2 |
+| 11 | 263 | 2 |
+| 12 | 264 | 2 |
+| 13 | 265 | 2 |
+| 20 | 262 | 3 |
+| 21 | 266 | 3 |
+| 22 | 267 | 3 |
+| 23 | 268 | 3 |
+| 30 | 253 | 2 |
+| 31 | 251 | 2 |
+| 32 | 254 | 2 |
+| 33 | 255 | 2 |
+| 40 | 256 | 2 |
+| 41 | 257 | 2 |
+| 42 | 258 | 2 |
+| 43 | 259 | 2 |
+
+The mesh IDs are stored as M3G `Object3D.userID` values, not as object-table indices. The game's lookup IDs therefore correspond to these user IDs. Each mesh references its own vertex buffer and one or more triangle-strip arrays and appearances.
+
+### What this establishes — and what remains
+
+- The game's requested mesh-ID list is fully accounted for in the actual M3G resource: no requested ID is missing.
+- The file is self-contained at the M3G level; it declares no external references.
+- The M3G resource contains its own Image2D and Texture2D objects, so the next step is to trace each mesh's Appearance → Texture2D → Image2D references and inspect the embedded texture pixels.
+- This parse does not yet decode vertex positions into viewable models, reconstruct the scene graph visually, or prove which M3G textures correspond to which sprites in `r0`.
+- No replacement renderer or playable JAR has been produced yet.
+
+The file-format structure and object-type definitions used for this analysis are described in the [JSR-184 M3G file-format specification](https://wupp.cc/j2meapi/JSR_184_Mobile_3D_Graphics_API_1_1/file-format.html).

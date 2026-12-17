@@ -114,3 +114,10 @@ This is not yet a complete M3G replacement or a playable game. It currently skip
 Added `portable/src/cityblox/render/SoftwareMeshData.java`. This defines and reads the new CBM1 geometry container: big-endian header, version, vertex count, triangle count, XYZ float triples and triangle index triples. The loader validates file identity/version, array limits, coordinate values and index bounds before the data can reach the MIDP renderer.
 
 This is only the runtime-side reader. No converted CBM1 mesh assets or offline M3G-to-CBM exporter have been added yet, and the loader does not preserve materials, UVs, textures, M3G transforms or animation. The original M3G resource remains excluded from the public repository.
+
+
+## Reusable mesh instances
+
+Added `portable/src/cityblox/render/SoftwareMeshInstance.java`. It allows multiple independently transformed instances to share one `SoftwareMeshData` object. Each instance stores its own model matrix and transformed-vertex cache, and delegates wireframe or flat drawing to `Software3DRenderer`. This is the initial equivalent of the original game's reusable mesh plus per-draw transform wrapper.
+
+The current transform expects an affine matrix; composition order is supplied by the caller and has not yet been proven equivalent to the original M3G transform calls. It is not connected to `House.java`, and the overall project remains uncompiled against a real Java ME SDK.

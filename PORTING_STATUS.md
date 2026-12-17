@@ -107,3 +107,10 @@ Next implementation step: add a MIDP `Graphics`-based triangle/wireframe rendere
 Added `portable/src/cityblox/render/Software3DRenderer.java`. It uses only MIDP `Graphics` drawing operations plus the new software math utilities. It accepts packed XYZ vertices, triangle index triples, and view/projection matrices; it projects vertices and draws wireframe or flat-filled triangles. Projected vertex buffers are retained by the renderer to avoid allocating per vertex on every frame.
 
 This is not yet a complete M3G replacement or a playable game. It currently skips a whole triangle if one of its vertices is behind the camera or outside normalized depth, has no polygon clipping or Z-buffer, uses approximate back-to-front painter sorting by average triangle depth (which can fail for intersecting geometry), and has no texture mapping, lighting, animation or scene hierarchy. It is not yet connected to `House.java` or to converted model assets. The source has not been compiled against a real CLDC 1.0 / MIDP 2.0 SDK or tested on the target handset.
+
+
+## Portable mesh-data loader
+
+Added `portable/src/cityblox/render/SoftwareMeshData.java`. This defines and reads the new CBM1 geometry container: big-endian header, version, vertex count, triangle count, XYZ float triples and triangle index triples. The loader validates file identity/version, array limits, coordinate values and index bounds before the data can reach the MIDP renderer.
+
+This is only the runtime-side reader. No converted CBM1 mesh assets or offline M3G-to-CBM exporter have been added yet, and the loader does not preserve materials, UVs, textures, M3G transforms or animation. The original M3G resource remains excluded from the public repository.

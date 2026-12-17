@@ -344,3 +344,10 @@ This is an actual drawing component, but it is not yet connected to `House.java`
 Added `portable/src/cityblox/render/SoftwareMeshData.java`, a small reader for a proposed geometry-only runtime format named CBM1. The format is big-endian and stores a magic value, version, reserved flags, vertex and triangle counts, packed XYZ float coordinates, and triangle index triples. The reader validates the header, conservative array-size limits, finite/bounded coordinates, and every triangle index before exposing the arrays to the renderer. It leaves ownership of the supplied input stream with the caller.
 
 CBM1 is a new portable format, not the original M3G format. No CBM1 model files are included yet: the local OBJ export mentioned above is not in the repository, and the original proprietary M3G resource is not copied into the public tree. The next conversion step is a separate offline exporter that reads an authorized local copy of the original resource and writes one CBM1 file per mesh, preserving mesh IDs in a manifest. Materials, UVs, textures, transforms and animation are intentionally outside version 1.
+
+
+## Per-instance mesh transform layer
+
+Added `portable/src/cityblox/render/SoftwareMeshInstance.java`. A mesh instance shares immutable geometry from `SoftwareMeshData` but owns its own model matrix and transformed-vertex cache. It can reset or accept a caller-composed model matrix and then draw the instance through `Software3DRenderer` in wireframe or flat mode. This provides the basic resource-versus-instance split needed by the original game's `d.java` wrapper, where one loaded mesh can be reset and transformed for each draw.
+
+The current instance transform path expects an affine model matrix (the usual last row is 0,0,0,1); it does not apply perspective division at the model stage. Transform composition order remains the caller's responsibility until the original M3G post-translation/post-rotation behavior is reproduced and regression-tested. The class is not yet wired into `House.java`.
